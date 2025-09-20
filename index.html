@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calorie Counting App</title>
+  <style>
+    /* Reset */
+    * {
+      margin:0; padding:0; box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fddb92 0%, #d1fdff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+      color: #222;
+    }
+    h1 {
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      color: #054a91;
+      text-align: center;
+      font-size: 2rem;
+      text-shadow: 1px 1px 3px #a0c4ff;
+    }
+    h2 {
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+      color: #054a91;
+      text-align: center;
+      font-weight: 600;
+      text-shadow: 1px 1px 2px #8ecae6;
+    }
+    .container {
+      background: white;
+      max-width: 900px;
+      width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 1.5rem 2rem;
+    }
+
+    /* Form styles */
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+    label {
+      flex-basis: 100%;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: #1d3557;
+    }
+    input, select {
+      flex-basis: 180px;
+      padding: 0.5rem 0.7rem;
+      border: 2px solid #a8dadc;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1d3557;
+      box-shadow: 0 0 4px #1d3557;
+    }
+    button {
+      flex-basis: 100%;
+      margin-top: 1rem;
+      background: #1d3557;
+      color: white;
+      padding: 0.75rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover, button:focus {
+      background: #457b9d;
+      outline: none;
+    }
+
+    /* Results output */
+    #results {
+      margin-top: 2rem;
+      color: #222;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    /* Search Section */
+    #search-section {
+      margin-top: 2rem;
+    }
+    #search-section input[type="text"] {
+      width: 100%;
+      max-width: 400px;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      border: 2px solid #a8dadc;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    #search-section input[type="text"]:focus {
+      outline: none;
+      border-color: #1d3557;
+      box-shadow: 0 0 4px #1d3557;
+    }
+    #food-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #a8dadc;
+      border-radius: 10px;
+      padding: 0.5rem;
+      background: #fafafa;
+    }
+    .food-item {
+      padding: 0.5rem;
+      border-bottom: 1px solid #ddd;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      user-select: none;
+    }
+    .food-item:hover, .food-item:focus {
+      background-color: #caf0f8;
+      outline: none;
+    }
+
+    /* Nutritions display */
+    #nutrition-details {
+      margin-top: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      background: #e0f7fa;
+      padding: 1rem 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    #nutrition-details h3 {
+      margin-bottom: 1rem;
+      color: #00796b;
+      font-weight: 700;
+    }
+    #nutrition-details ul {
+      list-style: none;
+      color: #004d40;
+    }
+    #nutrition-details ul li {
+      padding: 0.3rem 0;
+      font-size: 1rem;
+      border-bottom: 1px solid #b2dfdb;
+    }
+
+    /* Share button & canvas preview */
+    #share-area {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    #share-btn {
+      background: #00796b;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #share-btn:hover, #share-btn:focus {
+      background: #004d40;
+      outline: none;
+    }
+    #share-canvas {
+      margin-top: 1rem;
+      max-width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      form input, form select {
+        flex-basis: 100%;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Calorie Counting & Nutrition</h1>
+
+  <div class="container" aria-label="User input form for daily calorie calculation">
+    <h2>Hitung Kebutuhan Kalori Harian</h2>
+    <form id="calc-form">
+      <label for="weight">Berat Badan (kg):</label>
+      <input type="number" id="weight" name="weight" min="10" max="200" required aria-required="true" placeholder="e.g: 65" />
+
+      <label for="height">Tinggi Badan (cm):</label>
+      <input type="number" id="height" name="height" min="50" max="250" required aria-required="true" placeholder="e.g: 170" />
+
+      <label for="age">Umur (tahun):</label>
+      <input type="number" id="age" name="age" min="1" max="120" required aria-required="true" placeholder="e.g: 30" />
+
+      <label for="activity">Pekerjaan / Aktivitas:</label>
+      <select id="activity" name="activity" required aria-required="true" >
+        <option value="" disabled selected>Pilih aktivitas</option>
+        <option value="sedentary">Sedentari (Bekerja di kantor, duduk)</option>
+        <option value="light">Ringan (Berjalan ringan, pekerjaan rumah)</option>
+        <option value="moderate">Sedang (Berjalan cepat, berdiri banyak)</option>
+        <option value="active">Aktif (Olahraga ringan 3-5 hari/minggu)</option>
+        <option value="veryActive">Sangat Aktif (Olahraga berat, fisik berat)</option>
+      </select>
+
+      <button type="submit" aria-label="Hitung kebutuhan kalori">Hitung</button>
+    </form>
+
+    <div id="results" role="region" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <section id="search-section" class="container" aria-label="Mencari makanan dan melihat nutrisi">
+    <h2>Pilih Makanan untuk Lihat Nutrisi</h2>
+    <input type="text" id="search-input" aria-label="Cari makanan" placeholder="Ketik nama makanan, misal 'Apple'..." autocomplete="off" />
+    <div id="food-list" role="listbox" tabindex="0" aria-label="Daftar hasil pencarian makanan"></div>
+
+    <div id="nutrition-details" aria-live="polite" aria-atomic="true" hidden>
+      <h3>Detail Nutrisi</h3>
+      <ul id="nutrition-list" role="list"></ul>
+    </div>
+
+    <div id="share-area" hidden>
+      <button id="share-btn" aria-label="Bagikan detail nutrisi makanan">Bagikan</button>
+      <canvas id="share-canvas" width="400" height="300" aria-hidden="true"></canvas>
+    </div>
+  </section>
+
+<script>
+  // ===== Nutritionix API Setup =====
+  const NUTRITIONIX_APP_ID = 'ffbc7910';  // Ganti dengan APP ID Nutritionix-mu
+  const NUTRITIONIX_API_KEY = '0fc5a2957f16db7c3550d2e3724eca50'; // Ganti dengan API KEY Nutritionix-mu
+
+  // Hitung kebutuhan kalori harian menggunakan rumus Mifflin-St Jeor dan faktor aktivitas
+  function hitungKalori(weight, height, age, activity) {
+    // BMR (Basal Metabolic Rate) rumus (Pria diasumsikan, bisa disesuaikan)
+    // Bisa tambah opsi jenis kelamin untuk lebih akurat
+    let bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+    // Faktor aktivitas:
+    /*
+      Sedentari = 1.2
+      Ringan = 1.375
+      Sedang = 1.55
+      Aktif = 1.725
+      Sangat Aktif = 1.9
+    */
+    const activityFactors = {
+      sedentary: 1.2, 
+      light: 1.375,
+      moderate: 1.55,
+      active: 1.725,
+      veryActive: 1.9
+    };
+    let factor = activityFactors[activity] || 1.2;
+    return Math.round(bmr * factor);
+  }
+
+  // Event Kalkulasi Kebutuhan Kalori Harian
+  const form = document.getElementById('calc-form');
+  const resultsDiv = document.getElementById('results');
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const weight = parseFloat(form.weight.value);
+    const height = parseFloat(form.height.value);
+    const age = parseInt(form.age.value);
+    const activity = form.activity.value;
+
+    if (!weight || !height || !age || !activity){
+      resultsDiv.textContent = 'Mohon isi semua data dengan benar.';
+      return;
+    }
+    const kalori = hitungKalori(weight, height, age, activity);
+    resultsDiv.textContent = `Estimasi kebutuhan kalori harian Anda adalah sekitar ${kalori} kalori.`;
+  });
+
+  // ===== Pencarian Makanan dengan Nutritionix API =====
+  const searchInput = document.getElementById('search-input');
+  const foodList = document.getElementById('food-list');
+  const nutritionDetails = document.getElementById('nutrition-details');
+  const nutritionList = document.getElementById('nutrition-list');
+  const shareArea = document.getElementById('share-area');
+  const shareBtn = document.getElementById('share-btn');
+  const shareCanvas = document.getElementById('share-canvas');
+  const ctx = shareCanvas.getContext('2d');
+
+  // Utility: Hapus daftar makanan
+  function clearFoodList() {
+    foodList.innerHTML = '';
+  }
+
+  // Utility: Hapus detail nutrisi
+  function clearNutrition() {
+    nutritionList.innerHTML = '';
+    nutritionDetails.hidden = true;
+    shareArea.hidden = true;
+    shareCanvas.style.display = 'none';
+  }
+
+  // Debounce function untuk kurangi request API saat ketik
+  function debounce(func, wait=300) {
+    let timeout;
+    return function(...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(this,args), wait);
+    }
+  }
+
+  // Fetch makanan berdasarkan query dari Nutritionix
+  async function searchFood(query){
+    if (!query || query.trim() === '') {
+      clearFoodList();
+      clearNutrition();
+      return;
+    }
+
+    const url = 'https://trackapi.nutritionix.com/v2/search/instant?query=' + encodeURIComponent(query);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'x-app-id': NUTRITIONIX_APP_ID,
+          'x-app-key': NUTRITIONIX_API_KEY,
+        }
+      });
+      if (!res.ok) throw new Error('Gagal mengambil data');
+      const data = await res.json();
+
+      // Gabungkan common & branded sebagai pilihan makanan
+      const foods = [...data.common, ...data.branded];
+
+      if (foods.length === 0) {
+        foodList.innerHTML = `<p style="padding: 0.5rem; color:#555;">Tidak ada hasil ditemukan.</p>`;
+        clearNutrition();
+        return;
+      }
+
+      let itemsHTML = foods.map((food, idx) => {
+        // Gunakan nama makanan, untuk branded tambahan brand_name
+        let name = food.food_name || food.name || 'Nameless Food';
+        if(food.brand_name) name += ` (${food.brand_name})`;
+        return `<div tabindex="0" role="option" data-food='${JSON.stringify(food)}' class="food-item">${name}</div>`;
+      }).join('');
+
+      foodList.innerHTML = itemsHTML;
+    } catch(error) {
+      foodList.innerHTML = `<p style="color: red; padding: 0.5rem;">Error: ${error.message}</p>`;
+    }
+  }
+
+  // Tangkap klik atau enter pada list makanan
+  foodList.addEventListener('click', e => {
+    const target = e.target.closest('.food-item');
+    if (!target) return;
+    const foodData = JSON.parse(target.getAttribute('data-food'));
+    displayNutrition(foodData);
+  });
+
+  foodList.addEventListener('keydown', e => {
+    if(e.key === "Enter" || e.key === " "){
+      const target = e.target.closest('.food-item');
+      if (!target) return;
+      e.preventDefault();
+      const foodData = JSON.parse(target.getAttribute('data-food'));
+      displayNutrition(foodData);
+    }
+  });
+
+  // Tampilkan detail nutrisi makanan
+  async function displayNutrition(foodData) {
+    clearNutrition();
+
+    // Nutritionix API v2: to get detailed nutrition info from "natural" food or branded food
+    // Ada dua endpoint berbeda:
+    // - /v2/natural/nutrients untuk pencarian natural food (pakai POST dengan teks query)
+    // - /v2/search/item untuk brand specific, dapat menggunakan data dari API atau simplifikasi
+
+    nutritionDetails.hidden = false;
+    shareArea.hidden = false;
+
+    // Jika foodData mempunyai "food_name" dan tidak branded -> Natural food
+    // Jika ada "nix_item_id" -> bisa ambil detail branded
+
+    let nutritionData = null;
+    if (foodData.nix_item_id) {
+      // Branded item detail
+      // https://trackapi.nutritionix.com/v2/search/item?nix_item_id=xxx
+      try {
+        const res = await fetch(`https://trackapi.nutritionix.com/v2/search/item?nix_item_id=${foodData.nix_item_id}`, {
+          headers: {
+            'x-app-id': NUTRITIONIX_APP_ID,
+            'x-app-key': NUTRITIONIX_API_KEY,
+          }
+        });
+        if (!res.ok) throw new Error('Gagal mengambil data detail makanan');
+        const data = await res.json();
+        nutritionData = data.foods[0];
+      } catch (error) {
+        nutritionList.innerHTML = `<li style="color:red">Error mengambil data detail makanan: ${error.message}</li>`;
+        return;
+      }
+    } else if(foodData.food_name){
+      // Natural food detail => gunakan POST natural/nutrients
+      try {
+        const res = await fetch('https://trackapi.nutritionix.com/v2/natural/nutrients', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-id': NUTRITIONIX_APP_ID,
+            'x-app-key': NUTRITIONIX_API_KEY,
+          },
+          body: JSON.stringify({query: foodData.food_name}),
+        });
+        if (!res.ok) throw new Error('Gagal mengambil data detail makanan');
+        const data = await res.json();
+        nutritionData = data.foods[0];
+      } catch(error) {
+        nutritionList.innerHTML = `<li style="color:red">Error mengambil data detail makanan: ${error.message}</li>`;
+        return;
+      }
+    } else {
+      nutritionList.innerHTML = `<li>Data makanan tidak lengkap untuk detail nutrisi.</li>`;
+      return;
+    }
+
+    if(!nutritionData) {
+      nutritionList.innerHTML = `<li>Data nutrisi tidak tersedia.</li>`;
+      return;
+    }
+
+    // Buat list nutrisi penting tampilkan
+    const nutrients = [
+      {key: 'nf_calories', label: 'Kalori (kcal)'},
+      {key: 'nf_total_fat', label: 'Lemak total (g)'},
+      {key: 'nf_saturated_fat', label: 'Lemak jenuh (g)'},
+      {key: 'nf_cholesterol', label: 'Kolesterol (mg)'},
+      {key: 'nf_sodium', label: 'Natrium (mg)'},
+      {key: 'nf_total_carbohydrate', label: 'Karbohidrat (g)'},
+      {key: 'nf_dietary_fiber', label: 'Serat diet (g)'},
+      {key: 'nf_sugars', label: 'Gula (g)'},
+      {key: 'nf_protein', label: 'Protein (g)'},
+      {key: 'nf_potassium', label: 'Kalium (mg)'},
+    ];
+
+    nutritionList.innerHTML = '';
+    nutrients.forEach(nutr => {
+      let val = nutritionData[nutr.key];
+      if (val === undefined || val === null) return; // skip jika data tidak ada
+      const li = document.createElement('li');
+      li.textContent = `${nutr.label}: ${val}`;
+      nutritionList.appendChild(li);
+    });
+
+    // Simpan data nutritionData untuk share nanti
+    shareBtn.dataset.nutrition = JSON.stringify({
+      name: nutritionData.food_name || nutritionData.food_name,
+      nutrients: nutrients.reduce((acc, n) => {
+        acc[n.label] = nutritionData[n.key] || 'N/A';
+        return acc;
+      }, {})
+    });
+
+  }
+
+  // Event untuk search input dengan debounce (delay input)
+  const debouncedSearch = debounce(() => {
+    const query = searchInput.value.trim();
+    searchFood(query);
+  }, 400);
+
+  searchInput.addEventListener('input', debouncedSearch);
+
+  // Tombol share klik handler
+  shareBtn.addEventListener('click', async () => {
+    const nutrition = JSON.parse(shareBtn.dataset.nutrition || '{}');
+    if (!nutrition.name) return alert('Data nutrisi tidak ditemukan.');
+
+    // Buat gambar canvas sederhana untuk share
+    drawShareImage(nutrition);
+
+    // Tampilkan canvas
+    shareCanvas.style.display = 'block';
+
+    // Gunakan Web Share API jika tersedia untuk share gambar
+    if (navigator.canShare && navigator.canShare({ files: [] })) {
+      try {
+        // Konversi canvas jadi blob
+        shareCanvas.toBlob(async (blob) => {
+          const filesArray = [
+            new File([blob], `${nutrition.name}_nutrisi.png`, {
+              type: blob.type,
+            })
+          ];
+          const shareData = {
+            files: filesArray,
+            title: `Nutrisi ${nutrition.name}`,
+            text: `Ini info nutrisi dari ${nutrition.name}: lihat detailnya!`
+          };
+          await navigator.share(shareData);
+        });
+      } catch (error) {
+        alert('Fitur berbagi tidak berhasil: ' + error);
+      }
+    } else {
+      alert('Fitur berbagi gambar tidak didukung di browser ini.\nAnda dapat screenshot gambar yang muncul.');
+    }
+  });
+
+  // Fungsi gambar canvas untuk share
+  function drawShareImage(nutrition) {
+    const w = shareCanvas.width;
+    const h = shareCanvas.height;
+    ctx.clearRect(0,0,w,h);
+
+    // Background gradient
+    let grad = ctx.createLinearGradient(0,0, w,h);
+    grad.addColorStop(0, '#00bfa5');
+    grad.addColorStop(1, '#80cbc4');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,w,h);
+
+    // Title
+    ctx.fillStyle = '#004d40';
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Nutrisi: ${nutrition.name}`, w/2, 40);
+
+    // Nutrisi sebagai list
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'left';
+
+    let startY = 80;
+    const lineHeight = 25;
+
+    for (const [label, value] of Object.entries(nutrition.nutrients)) {
+      ctx.fillText(`${label}: ${value}`, 30, startY);
+      startY += lineHeight;
+    }
+
+    // Footer or logo
+    ctx.font = 'italic 12px Arial';
+    ctx.fillStyle = '#00332f';
+    ctx.textAlign = 'center';
+    ctx.fillText('Dibuat dengan Nutritionix API', w/2, h - 20);
+  }
+</script>
+</body>
+</html>
